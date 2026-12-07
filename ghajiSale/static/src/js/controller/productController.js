@@ -1,10 +1,10 @@
-import InventorySettingView from "../addProdutView/InventorySettingView.js"
+import InventorySettingView from "../addProdutView/InventorySettingView.js";
 import productImageView from "../addProdutView/productImageView.js";
-import ProductState from "../addProdutView/ProductState.js"
-import suggestionView from "../addProdutView/suggestionView.js";
-import * as model from '../ProductInvmodel.js'
 import ProductSearchView from "../addProdutView/productSearchView.js";
+import ProductState from "../addProdutView/ProductState.js";
+import suggestionView from "../addProdutView/suggestionView.js";
 import { showToast } from "../helper.js";
+import * as model from '../ProductInvmodel.js';
 
 
 
@@ -46,13 +46,18 @@ document.addEventListener('click', e => {
     }
 });
 
+export const controlInputeventDebouncing = function(data) {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        controlBussinessProjection(data);
+    }, 500);
+}
+
 const isComplete = data =>
     Object.values(data).every(v=> Number.isFinite(v) && v >=0);
 const controlBussinessProjection = function (data) {
     console.log(data);
-    console.log(isComplete(data));
-    console.log(model.calculateInventoryProjection(data));
-    if (!isComplete(data)) return;
+    if (!isComplete(data)) return console.log('Incomplete data. Please fill in all fields with valid numbers.');
     const projection = model.calculateInventoryProjection(data);
     InventorySettingView.renderResult(projection);
 };
@@ -104,7 +109,7 @@ const controlExpiration = function(){
 const init = function(){
     ProductState.addHandlerTab()
     ProductState.addHandlerExpiredCheck()
-    InventorySettingView.addHandlerInputChange(controlBussinessProjection)
+    InventorySettingView.addHandlerInputChange(controlInputeventDebouncing);
     InventorySettingView.runInitialCalculation(controlBussinessProjection);
     InventorySettingView.addHandlerPackToggle(packController);
     productImageView.addHandlerUploadImage(uploadProductImage);

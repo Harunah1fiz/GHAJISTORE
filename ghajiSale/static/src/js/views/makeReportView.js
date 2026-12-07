@@ -19,7 +19,9 @@
     this._modal.classList.add("flex");
     this._modal.querySelector("#modalSubtitle").textContent =
       template.subtitle || "";
-    this._modal.querySelector('button[type="submit"]').textContent = isEditing ? "Update Report" : "Submit Report";
+    this._modal.querySelector('button[type="submit"]').textContent = isEditing
+      ? "Update Report"
+      : "Submit Report";
 
     if (!this._closeHandlerAdded) {
       this._modal.addEventListener("click", (e) => {

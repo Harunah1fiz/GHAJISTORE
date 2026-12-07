@@ -57,16 +57,15 @@ class InventoryProjectionView {
   }
 
   runInitialCalculation(handler) {
-  const data = this._getInventoryData();
+    const data = this._getInventoryData();
 
-  if (!this._isComplete(data)) return;
+    if (!this._isComplete(data)) return;
 
-  this._inputs.damagedMaster.required = false;
-  this._inputs.damagedMaster.value = data.damagedPieces;
+    this._inputs.damagedMaster.required = false;
+    this._inputs.damagedMaster.value = data.damagedPieces;
 
-  handler(data);
-}
-
+    handler(data);
+  }
 
   addHandlerInputChange(handler) {
     console.log(this._parentElement);
@@ -76,31 +75,24 @@ class InventoryProjectionView {
       const data = this._getInventoryData();
       if (!this._isComplete(data)) return;
       this._inputs.damagedMaster.required = false;
-      this._inputs.itemQty.required = false
-      
-      if(!this._isPack){
-        
-        this._inputs.damagedMaster.value = data.damagedPieces
-      }
-      else{
-        
+      this._inputs.itemQty.required = false;
+
+      if (!this._isPack) {
+        this._inputs.damagedMaster.value = data.damagedPieces;
+      } else {
         this._inputs.damagedMaster.value = data.damagedPieces;
       }
       console.log(this._inputs.damagedMaster.value);
-      return handler(data)
+      return handler(data);
     });
   }
-
-
-
 
   renderResult(data) {
     this._inputs.grossMargin.value = data.profitMargin;
     this._inputs.markupMar.value = data.markup;
     this._inputs.grossProj.value = data.grossProfit;
     this._inputs.cost.value = data.costPerUnit;
-    this._inputs.itemQty.value = data.totalUnits
-
+    this._inputs.itemQty.value = data.totalUnits;
   }
 
   _isComplete(data) {
@@ -112,7 +104,7 @@ class InventoryProjectionView {
         data.damagedPieces >= 0
       );
     }
-    
+
     return (
       data.cost >= 0 &&
       data.caseCost >= 0 &&

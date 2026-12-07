@@ -95,16 +95,16 @@ class ReportView {
   showLoading() {
     const parentElement = this.parentElement;
     if (parentElement) {
-      parentElement.classList.remove('js-ready');
-      parentElement.setAttribute('aria-busy', 'true');
+      parentElement.classList.remove("js-ready");
+      parentElement.setAttribute("aria-busy", "true");
     }
   }
 
   hideLoading() {
     const parentElement = this.parentElement;
     if (parentElement) {
-      parentElement.classList.add('js-ready');
-      parentElement.removeAttribute('aria-busy');
+      parentElement.classList.add("js-ready");
+      parentElement.removeAttribute("aria-busy");
     }
   }
 
@@ -138,11 +138,12 @@ class ReportView {
   renderEmployeeSales(data) {
     const rows = document.querySelector("#employee-sales-rows");
     if (!rows) return;
-    const formatMoney = (value) => new Intl.NumberFormat("en-NG", {
-      style: "currency",
-      currency: "NGN",
-      minimumFractionDigits: 2,
-    }).format(Number(value || 0));
+    const formatMoney = (value) =>
+      new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN",
+        minimumFractionDigits: 2,
+      }).format(Number(value || 0));
     rows.replaceChildren();
     for (const employee of data?.employee_sales || []) {
       const row = document.createElement("tr");
@@ -319,35 +320,61 @@ class ReportView {
       const deleteButton = e.target.closest(".report-delete");
       if (!editButton && !deleteButton) return;
       const button = editButton || deleteButton;
-      const report = this._data?.find((item) => String(item.id) === button.dataset.id && item.type === button.dataset.type);
+      const report = this._data?.find(
+        (item) =>
+          String(item.id) === button.dataset.id &&
+          item.type === button.dataset.type,
+      );
       if (report) (editButton ? editHandler : deleteHandler)(report);
     });
   }
 
   addHandlerEndShift(handler) {
-    const openButton = document.querySelector('#openEndShift');
-    const modal = document.querySelector('#endShiftModal');
-    const form = document.querySelector('#endShiftForm');
-    const formatMoney = (value) => new Intl.NumberFormat('en-NG', {style: 'currency', currency: 'NGN'}).format(Number(value || 0));
-    openButton?.addEventListener('click', () => {
+    const openButton = document.querySelector("#openEndShift");
+    const modal = document.querySelector("#endShiftModal");
+    const form = document.querySelector("#endShiftForm");
+    const formatMoney = (value) =>
+      new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN",
+      }).format(Number(value || 0));
+    openButton?.addEventListener("click", () => {
       const summary = this._summary || {};
-      document.querySelector('#end-shift-opening').textContent = formatMoney(summary.opening_balance);
-      document.querySelector('#end-shift-sales').textContent = formatMoney(summary.total_sales);
-      document.querySelector('#end-shift-expected').textContent = formatMoney(summary.expected_cash);
-      document.querySelector('#end-shift-difference').textContent = formatMoney(0);
-      modal?.classList.replace('hidden', 'flex');
+      document.querySelector("#end-shift-opening").textContent = formatMoney(
+        summary.opening_balance,
+      );
+      document.querySelector("#end-shift-sales").textContent = formatMoney(
+        summary.total_sales,
+      );
+      document.querySelector("#end-shift-expected").textContent = formatMoney(
+        summary.expected_cash,
+      );
+      document.querySelector("#end-shift-difference").textContent =
+        formatMoney(0);
+      modal?.classList.replace("hidden", "flex");
     });
-    form?.querySelector('#counted_cash')?.addEventListener('input', (event) => {
-      const difference = Number(event.target.value || 0) - Number(this._summary?.expected_cash || 0);
-      document.querySelector('#end-shift-difference').textContent = formatMoney(difference);
+    form?.querySelector("#counted_cash")?.addEventListener("input", (event) => {
+      const difference =
+        Number(event.target.value || 0) -
+        Number(this._summary?.expected_cash || 0);
+      document.querySelector("#end-shift-difference").textContent =
+        formatMoney(difference);
     });
-    modal?.addEventListener('click', (event) => {
-      if (event.target === modal || event.target.closest('.close-end-shift')) this.closeEndShift();
+    modal?.addEventListener("click", (event) => {
+      if (event.target === modal || event.target.closest(".close-end-shift"))
+        this.closeEndShift();
     });
-    form?.addEventListener('submit', (event) => { event.preventDefault(); handler(new FormData(form), form.querySelector('button[type="submit"]')); });
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      handler(new FormData(form), form.querySelector('button[type="submit"]'));
+    });
   }
 
-  closeEndShift() { document.querySelector('#endShiftModal')?.classList.replace('flex', 'hidden'); }
+  closeEndShift() {
+    document
+      .querySelector("#endShiftModal")
+      ?.classList.replace("flex", "hidden");
+  }
 }
 
 export default new ReportView();

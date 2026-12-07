@@ -70,12 +70,13 @@
     font-size: 14px;
     align-items: center;
     border-radius: 0.5em;
-    padding: 0.6em 1em;
+    
 }
 
 .navigation li a,.menu-list li a{
     display: flex;
     gap: 8px;
+    padding: 0.6em 1em;
 }
 .navigation li:hover, .navigation li.active, #notification, .profile, .menu-list li:hover, .menu-list li.active{
         color: var(--defaultbtn);

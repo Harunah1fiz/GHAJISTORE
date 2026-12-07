@@ -1,48 +1,42 @@
 import ModalView from "../modelView.js";
-import View from "../View.js";
 
 class ProductList extends ModalView {
   _superParent = document.querySelector(".product__list");
-_parentElement = document.querySelector(".modal-detail");
+  _parentElement = document.querySelector(".modal-detail");
   _overlay = document.querySelector(".modal-overlay");
   _window = document.querySelector(".modal-detail");
-  _cancelBtn = document.querySelector(".exit")
+  _cancelBtn = document.querySelector(".exit");
 
-    toggleDetailWindow() {
-        this._overlay.classList.toggle("hidden");
-        this._window.classList.toggle("hidden");
-    }
-
-
+  toggleDetailWindow() {
+    this._overlay.classList.toggle("hidden");
+    this._window.classList.toggle("hidden");
+  }
 
   addHandlerMoreDetail(handler) {
     this._superParent.addEventListener("click", (e) => {
-        const editBtn = e.target.closest(".edit");
+      const editBtn = e.target.closest(".edit");
 
-        if (!editBtn) return;
+      if (!editBtn) return;
 
-        const id = editBtn.dataset.id;
-        handler(id);
+      const id = editBtn.dataset.id;
+      handler(id);
       this.toggleDetailWindow(); // open modal
 
-       //  fetch product this._data
+      //  fetch product this._data
     });
   }
-    addHandlerSaveChanges(handler){
-        
-        this._parentElement.addEventListener("click", (e) => {
-            const saveBtn = e.target.closest(".saveChanges");
-            const checkBtn = document.querySelector('.isActive').checked
-            if(!saveBtn) return;
-            handler(checkBtn);
-            this.toggleDetailWindow();
-            setTimeout(() => {
-                
-                window.location.reload();
-            }, 500);
-        })
-    }
-
+  addHandlerSaveChanges(handler) {
+    this._parentElement.addEventListener("click", (e) => {
+      const saveBtn = e.target.closest(".saveChanges");
+      const checkBtn = document.querySelector(".isActive").checked;
+      if (!saveBtn) return;
+      handler(checkBtn);
+      this.toggleDetailWindow();
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    });
+  }
 
   _generateMarkup() {
     console.log(this._data);
@@ -74,7 +68,7 @@ _parentElement = document.querySelector(".modal-detail");
                                         <li class="status">
                                             <p>status:</p>
                                             <div class="relative w-13 h-5 inline-block">
-                                            <input type="checkbox" name="" id="switch-component-${this._data.id}" class="peer appearance-none w-10 h-5 border border-gray-400/50 rounded-full  inset-shadow-sm inset-shadow-gray-500/50  transition-colors duration-200 checked:bg-indigo-500 isActive" ${this._data.status ? 'checked':''}>
+                                            <input type="checkbox" name="" id="switch-component-${this._data.id}" class="peer appearance-none w-10 h-5 border border-gray-400/50 rounded-full  inset-shadow-sm inset-shadow-gray-500/50  transition-colors duration-200 checked:bg-indigo-500 isActive" ${this._data.status ? "checked" : ""}>
                                             <label for="switch-component-${this._data.id}" class="absolute top-0.5 left-0 ml-1 w-4 h-4 rounded-full bg-white shadow-sm peer-checked:translate-x-4.5  peer-checked:border-slate-800 cursor-pointer transition-transform duration-200"></label>
                                             </div>
                                         </li>

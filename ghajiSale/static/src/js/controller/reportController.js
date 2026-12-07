@@ -1,5 +1,5 @@
 ﻿import productSearchView from "../addProdutView/productSearchView.js";
-import { getCSRFToken, showToast } from "../helper.js";
+import { showToast } from "../helper.js";
 import { loadProductSuggestions } from "../ProductInvmodel.js";
 import * as model from "../reportModel.js";
 import { syncOfflineSales } from "../salesModel.js";
@@ -39,7 +39,7 @@ const getReportTemplate = (type) => {
   const copy = JSON.parse(JSON.stringify(template));
   if (type === "stock") {
     const products = storage.getProducts() || [];
-    
+
     // copy.fields = copy.fields.map((field) => {
     //   if (field.id != "product") return field;
     //   const productOptions = products.map((product) => ({
@@ -63,38 +63,36 @@ const getReportTemplate = (type) => {
 };
 
 const handleError = (message) => {
-  showToast(message || "Something went wrong, please try again.",'e');
+  showToast(message || "Something went wrong, please try again.", "e");
 };
 
-
-const controlDisplayReportCards = async (date)=>{
-  try{
-    await model.fetchDailySummary(date)
+const controlDisplayReportCards = async (date) => {
+  try {
+    await model.fetchDailySummary(date);
     console.log(model.state.dailySummary);
-    reportView.renderReportCards(model.state.dailySummary)
-    reportView.renderEmployeeSales(model.state.dailySummary)
+    reportView.renderReportCards(model.state.dailySummary);
+    reportView.renderEmployeeSales(model.state.dailySummary);
+  } catch (error) {
+    handleError(error.message);
   }
-  catch(error){
-    handleError(error.message)
-  }
-}
-const controlReportDisplay = async (date)=>{
-  try{
-    await model.fetchDailyReport(date)
+};
+const controlReportDisplay = async (date) => {
+  try {
+    await model.fetchDailyReport(date);
     console.log(model.state.dailyReport);
-    reportView.renderReportsList(model.state.dailyReport.reports|| [])
+    reportView.renderReportsList(model.state.dailyReport.reports || []);
+  } catch (error) {
+    handleError(error.message);
   }
-  catch(error){
-    handleError(error.message)
-  }
-}
-
-
+};
 
 const loadReportData = async () => {
   const date = model.getDate();
-  console.log('play');
-  await Promise.all([controlDisplayReportCards(date), controlReportDisplay(date)]);
+  console.log("play");
+  await Promise.all([
+    controlDisplayReportCards(date),
+    controlReportDisplay(date),
+  ]);
 };
 
 const validateReportPayload = (type, payload) => {
@@ -102,8 +100,8 @@ const validateReportPayload = (type, payload) => {
 
   const requiredString = (name, label) => {
     console.log(payload);
-    console.log(payload[name],label);
-    
+    console.log(payload[name], label);
+
     if (!payload[name] || !String(payload[name]).trim()) {
       errors.push(`${label} is required.`);
     }
@@ -162,20 +160,19 @@ const validateReportPayload = (type, payload) => {
 const buildPayload = (type, formData) => {
   const payload = {};
   for (const [key, value] of formData.entries()) {
-    console.log(key,value);
+    console.log(key, value);
     payload[key] = value;
   }
 
   if (type === "stock") {
-    let product = model.state.reports.stockAdjustment.product
+    let product = model.state.reports.stockAdjustment.product;
     payload.product_id = product.id;
-    payload.product = product.name
+    payload.product = product.name;
     delete payload.product;
     console.log(payload);
   }
 
   return payload;
-  
 };
 
 const submitReport = async (formData) => {
@@ -208,7 +205,11 @@ const submitReport = async (formData) => {
     await model.saveReport(activeReportType, payload, activeReportId);
 
     makeReportView.close();
-    showToast(activeReportId ? "Report updated successfully." : "Report submitted successfully.");
+    showToast(
+      activeReportId
+        ? "Report updated successfully."
+        : "Report submitted successfully.",
+    );
     activeReportId = null;
     await loadReportData();
   } catch (error) {
@@ -220,32 +221,29 @@ const submitReport = async (formData) => {
     }
   }
 };
-let searchElement
+let searchElement;
 let dropDownSearch;
 let suggestContainer;
 let suggestView;
-let selectedProduct = null
-const controlSearch = ()=>{
-      try{
-      const query = dropDownSearch.getQuery()
+let selectedProduct = null;
+const controlSearch = () => {
+  try {
+    const query = dropDownSearch.getQuery();
 
-      if(!query){
-        suggestView.hide()
-        return
-      }
-      suggestView.show()
-      const data = loadProductSuggestions(query)
-      console.log(model.state);
-      console.log(data);
-      suggestView.render(data)
+    if (!query) {
+      suggestView.hide();
+      return;
     }
-    
-    
-    catch(error){
-      handleError(error.message,'e')
-      suggestView.renderError(error.message)
-    }
+    suggestView.show();
+    const data = loadProductSuggestions(query);
+    console.log(model.state);
+    console.log(data);
+    suggestView.render(data);
+  } catch (error) {
+    handleError(error.message, "e");
+    suggestView.renderError(error.message);
   }
+};
 const controlDisplayModal = (type, report = null) => {
   activeReportType = type;
   activeReportId = report?.id || null;
@@ -261,22 +259,21 @@ const controlDisplayModal = (type, report = null) => {
     return;
   }
   makeReportView.renderModal(template, report?.details || {}, Boolean(report));
-  if(type == 'stock'){
-    
-      searchElement = document.querySelector('.search__container')
-    dropDownSearch = new productSearchView(searchElement)
-    suggestContainer = document.querySelector('.search_suggest')
-    suggestView = new ProductSuggestView(suggestContainer)
-    
-    dropDownSearch.addHandlerSearch(controlSearch)
-    suggestView.addHandlerSelect((data)=>{
+  if (type == "stock") {
+    searchElement = document.querySelector(".search__container");
+    dropDownSearch = new productSearchView(searchElement);
+    suggestContainer = document.querySelector(".search_suggest");
+    suggestView = new ProductSuggestView(suggestContainer);
+
+    dropDownSearch.addHandlerSearch(controlSearch);
+    suggestView.addHandlerSelect((data) => {
       selectedProduct = model.getProduct(data);
       console.log(selectedProduct);
-      dropDownSearch.setValue(`${selectedProduct.name}`)
-      suggestView.hide()
-    })
-    
-}};
+      dropDownSearch.setValue(`${selectedProduct.name}`);
+      suggestView.hide();
+    });
+  }
+};
 
 const controlEditReport = (report) => controlDisplayModal(report.type, report);
 
@@ -286,19 +283,36 @@ const controlDeleteReport = async (report) => {
     await model.removeReport(report.type, report.id);
     showToast("Report deleted successfully.");
     await loadReportData();
-  } catch (error) { handleError(error.message); }
+  } catch (error) {
+    handleError(error.message);
+  }
 };
 
 const controlEndShift = async (formData, button) => {
-  const countedCash = formData.get('counted_cash');
-  const notes = String(formData.get('notes') || '').trim();
-  if (countedCash === '' || Number.isNaN(Number(countedCash)) || Number(countedCash) < 0 || !notes) {
-    handleError('Enter a valid counted cash amount and notes.'); return;
+  const countedCash = formData.get("counted_cash");
+  const notes = String(formData.get("notes") || "").trim();
+  if (
+    countedCash === "" ||
+    Number.isNaN(Number(countedCash)) ||
+    Number(countedCash) < 0 ||
+    !notes
+  ) {
+    handleError("Enter a valid counted cash amount and notes.");
+    return;
   }
-  button.disabled = true; button.textContent = 'Submitting...';
-  try { await model.submitEndShift({counted_cash: countedCash, notes}); reportView.closeEndShift(); showToast('End-of-shift report submitted.'); await loadReportData(); }
-  catch (error) { handleError(error.message); }
-  finally { button.disabled = false; button.textContent = 'Submit End-of-Shift Report'; }
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  try {
+    await model.submitEndShift({ counted_cash: countedCash, notes });
+    reportView.closeEndShift();
+    showToast("End-of-shift report submitted.");
+    await loadReportData();
+  } catch (error) {
+    handleError(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit End-of-Shift Report";
+  }
 };
 
 const controlDateSelection = (type, label) => {
@@ -327,7 +341,10 @@ const controlDateSelection = (type, label) => {
       case "lastweek":
       case "thismonth":
       case "lastmonth":
-        showToast("Please pick a specific day or use the chevron nav for daily reports.",'e');
+        showToast(
+          "Please pick a specific day or use the chevron nav for daily reports.",
+          "e",
+        );
         return;
       default:
         showToast("Unknown selection.");
@@ -363,11 +380,17 @@ const controlPendingTransaction = () => {
   // Render table (empty array will clear table)
   transactionLogView.render(pendingTransactions);
 
-  const badge = document.querySelector('.pending-entries');
-  if (badge) badge.textContent = pendingTransactions.length ? `${pendingTransactions.length} entries` : 'No entries';
+  const badge = document.querySelector(".pending-entries");
+  if (badge)
+    badge.textContent = pendingTransactions.length
+      ? `${pendingTransactions.length} entries`
+      : "No entries";
 
-  const syncTime = document.querySelector('.sync-time');
-  if (syncTime) syncTime.textContent = pendingTransactions.length ? `Last Sync: ${new Date().toLocaleTimeString()}` : 'Last Sync: —';
+  const syncTime = document.querySelector(".sync-time");
+  if (syncTime)
+    syncTime.textContent = pendingTransactions.length
+      ? `Last Sync: ${new Date().toLocaleTimeString()}`
+      : "Last Sync: —";
 };
 
 // ── Offline Sync ──────────────────────────────────────────────────────────────
@@ -386,9 +409,8 @@ const controlSync = async function () {
     syncText.textContent = "Sync";
     syncBtn.disabled = false;
 
-    playSound("success")
-    transactionLogView.render(OfflineSale.getOfflineSales())
-
+    playSound("success");
+    transactionLogView.render(OfflineSale.getOfflineSales());
   } catch (err) {
     console.error("Sync error:", err);
     playSound("error");
@@ -401,11 +423,11 @@ const controlSync = async function () {
   }
 };
 
-const controlSearchView = ()=>{
-  let productSearch
-  const query = productSearchView.getQuery()
+const controlSearchView = () => {
+  let productSearch;
+  const query = productSearchView.getQuery();
   console.log(query);
-}
+};
 
 const init = () => {
   model.setDate(new Date());
@@ -414,15 +436,17 @@ const init = () => {
 
   reportView.addHandlerLoadData(loadReportData);
   reportView.addHandlerDropdown(controlDateSelection);
-  reportView.addHandlerPickDate((dateValue) => controlDateSelection(dateValue, `Daily Report for ${dateValue}`));
+  reportView.addHandlerPickDate((dateValue) =>
+    controlDateSelection(dateValue, `Daily Report for ${dateValue}`),
+  );
   makeReportView.addHandlerReportModal(controlDisplayModal);
   makeReportView.addHandlerSubmit(submitReport);
   reportView.addHandlerEditDeleteReport(controlEditReport, controlDeleteReport);
   reportView.addHandlerEndShift(controlEndShift);
   transactionLogView.addhandlerLoad(controlPendingTransaction);
   DateChangeView.addHandlerDateNavigation(controlDateNavigation);
-  
-    // 1. Sync button
+
+  // 1. Sync button
   const syncBtn = document.querySelector(".btn-sync");
   syncBtn?.addEventListener("click", controlSync);
 };

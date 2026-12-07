@@ -207,7 +207,7 @@ export const focusScannerInput = () => {
  * @param {string} message - Message to display
  * @param {number} durationMs - How long to show (default 2000ms)
  */
-export const showToast = (message,type = "success", durationMs = 2000) => {
+export const showToast = (message, type = "success", durationMs = 2000) => {
   try {
     // Remove any existing toast
     const existingToast = document.querySelector(".pos-toast");
@@ -219,7 +219,8 @@ export const showToast = (message,type = "success", durationMs = 2000) => {
     // Create toast element
     const toast = document.createElement("div");
     toast.className = "pos-toast animate-fadeInUp";
-    if (type === "success") {}
+    if (type === "success") {
+    }
     toast.style.cssText = `
             position: fixed;
             bottom: 20px;
@@ -247,7 +248,6 @@ export const showToast = (message,type = "success", durationMs = 2000) => {
   }
 };
 
-
 /**
  * Generate a unique transaction ID
  * Format: yyyyMMddHHmmss_<random>
@@ -258,10 +258,10 @@ export const generateTransactionId = () => {
   const timestamp =
     now.getFullYear().toString() +
     String(now.getMonth() + 1).padStart(2, "0") +
-    String(now.getDate()).padStart(2, "0") 
-    // String(now.getHours()).padStart(2, "0") +
-    // String(now.getMinutes()).padStart(2, "0") +
-    // String(now.getSeconds()).padStart(2, "0");
+    String(now.getDate()).padStart(2, "0");
+  // String(now.getHours()).padStart(2, "0") +
+  // String(now.getMinutes()).padStart(2, "0") +
+  // String(now.getSeconds()).padStart(2, "0");
 
   const random = Math.random().toString(36).substr(2, 9).toUpperCase();
   return `TXN_${timestamp}_${random}`;
@@ -325,95 +325,92 @@ export const fmt = (n) =>
   n >= 1_000_000
     ? `₦${(n / 1_000_000).toFixed(1)}M`
     : n >= 1_000
-    ? `₦${(n / 1_000).toFixed(0)}K`
-    : `₦${n.toFixed(0)}`
+      ? `₦${(n / 1_000).toFixed(0)}K`
+      : `₦${n.toFixed(0)}`;
 
 export const pctBadge = (pct) => {
-  const up = pct >= 0
-  return `<span class="${up ? 'text-green-400' : 'text-red-500'}">${up ? '↑' : '↓'} ${Math.abs(pct).toFixed(1)}%</span>`
-}
-
+  const up = pct >= 0;
+  return `<span class="${up ? "text-green-400" : "text-red-500"}">${up ? "↑" : "↓"} ${Math.abs(pct).toFixed(1)}%</span>`;
+};
 
 // cal day diff and display date
 
-export const dayDiff = (date1, date2) => Math.round(Math.abs(date1 - date2) / (1000 * 60 * 60 * 24));
+export const dayDiff = (date1, date2) =>
+  Math.round(Math.abs(date1 - date2) / (1000 * 60 * 60 * 24));
 
-const displayDate= function(iso){
+const displayDate = function (iso) {
   let date = new Date(iso);
   const options = {
-    day: 'numeric',
-    month: 'numeric',
-    year: 'numeric'
-  }
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+  };
   return date.toLocaleDateString("en-US", options);
-}
+};
 
-export const displayDay = function(iso){
+export const displayDay = function (iso) {
   let date = new Date(iso);
   const options = {
-    weekday: 'long',
-  }
+    weekday: "long",
+  };
   const daypassed = dayDiff(new Date(), date);
-  if(daypassed == 0) return "Today";
-  if(daypassed == 1) return "Yesterday";
-  if(daypassed > 2 &&daypassed < 8) return new Intl.DateTimeFormat("en-US", options).format(date);
+  if (daypassed == 0) return "Today";
+  if (daypassed == 1) return "Yesterday";
+  if (daypassed > 2 && daypassed < 8)
+    return new Intl.DateTimeFormat("en-US", options).format(date);
   return displayDate(iso);
-}
+};
 
-export const displayTime = function(iso){
+export const displayTime = function (iso) {
   let date = new Date(iso);
   const options = {
-    hour: 'numeric',
-    minute: 'numeric',
-    hour12: true
-  }
+    hour: "numeric",
+    minute: "numeric",
+    hour12: true,
+  };
   return new Intl.DateTimeFormat("en-US", options).format(date);
-}
+};
 
-export const getReportStyle=(report)=> {
-    const styles = {
-        expense: {
-            border: "border-l-4 border-amber-400",
-            iconBg: "bg-amber-500/10",
-            iconColor: "text-amber-600",
-        },
+export const getReportStyle = (report) => {
+  const styles = {
+    expense: {
+      border: "border-l-4 border-amber-400",
+      iconBg: "bg-amber-500/10",
+      iconColor: "text-amber-600",
+    },
 
-        stock: {
-            border: "border-l-4 border-sky-400",
-            iconBg: "bg-sky-500/10",
-            iconColor: "text-sky-600",
-        },
+    stock: {
+      border: "border-l-4 border-sky-400",
+      iconBg: "bg-sky-500/10",
+      iconColor: "text-sky-600",
+    },
 
-        cash: {
-            border:
-                report.summary.toLowerCase().includes("short")
-                    ? "border-l-4 border-red-400"
-                    : "border-l-4 border-emerald-400",
+    cash: {
+      border: report.summary.toLowerCase().includes("short")
+        ? "border-l-4 border-red-400"
+        : "border-l-4 border-emerald-400",
 
-            iconBg:
-                report.summary.toLowerCase().includes("short")
-                    ? "bg-red-500/10"
-                    : "bg-emerald-500/10",
+      iconBg: report.summary.toLowerCase().includes("short")
+        ? "bg-red-500/10"
+        : "bg-emerald-500/10",
 
-            iconColor:
-                report.summary.toLowerCase().includes("short")
-                    ? "text-red-500"
-                    : "text-emerald-500",
-        },
+      iconColor: report.summary.toLowerCase().includes("short")
+        ? "text-red-500"
+        : "text-emerald-500",
+    },
 
-        incident: {
-            border: "border-l-4 border-orange-400",
-            iconBg: "bg-orange-500/10",
-            iconColor: "text-orange-500",
-        },
-    };
+    incident: {
+      border: "border-l-4 border-orange-400",
+      iconBg: "bg-orange-500/10",
+      iconColor: "text-orange-500",
+    },
+  };
 
-    return (
-        styles[report.type] || {
-            border: "border-l-4 border-gray-300",
-            iconBg: "bg-gray-100",
-            iconColor: "text-gray-500",
-        }
-    );
-}
-
+  return (
+    styles[report.type] || {
+      border: "border-l-4 border-gray-300",
+      iconBg: "bg-gray-100",
+      iconColor: "text-gray-500",
+    }
+  );
+};

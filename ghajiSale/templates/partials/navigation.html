@@ -10,7 +10,7 @@
                     <p class="category ">P.O.S</p>
                     <ul class=" px-3">
                         <li class="{% if active_page == 'Sales Monitor' %} active {% endif %}">
-                            <a href="{% url 'sale_page' %}">
+                            <a href="{% url 'sale_page' %}" class="">
                             <i data-lucide="layout-dashboard" class="icon w-5 h-5 shrink-0"></i>
                             <p>Main</p>
                             </a>
@@ -87,9 +87,10 @@
                     {% endif %}
 
                 </nav>
-
+                <a href="{% url 'logout' %}">
                 <div class="logout px-6 py-4 ">
                     <i data-lucide="log-out" class="w-5 h-5"></i> 
                     <span>Logout</span>
                 </div>
+                </a>
             </aside>

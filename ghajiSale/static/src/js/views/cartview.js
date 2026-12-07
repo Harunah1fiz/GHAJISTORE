@@ -19,7 +19,7 @@ class CartView extends View {
 
       const { id } = item.dataset;
       const { updateCart } = btn.dataset;
-      console.log(id,updateCart);
+      console.log(id, updateCart);
 
       if (!updateCart || !id) return;
 

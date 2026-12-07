@@ -1,11 +1,10 @@
-
 // ─── Sales Model ──────────────────────────────────────────────────────────────
 // MVC Model layer — holds all application state and business logic.
 // No DOM access here. All functions are pure data operations.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { generateTransactionId, getCSRFToken, getDeviceId } from "./helper.js";
 import { OfflineSale, storage } from "./utils/storage.js";
-import { generateTransactionId, getDeviceId, calculatePackPrice, getCSRFToken } from "./helper.js";
 
 // ── Application State ─────────────────────────────────────────────────────────
 export const state = {
@@ -300,20 +299,24 @@ export const addTocart = function (barcode, quantity) {
 
   if (existingItem) {
     if (isPackSale) {
-      
       existingItem.packQty = (Number(existingItem.packQty) || 0) + 1;
-      existingItem.quantityUnits = (Number(existingItem.quantityUnits) || 0) + requestedUnits;
+      existingItem.quantityUnits =
+        (Number(existingItem.quantityUnits) || 0) + requestedUnits;
       existingItem.saleMode = existingItem.unitQty > 0 ? "mixed" : "pack";
       existingItem.unitQty = Number(existingItem.unitQty || 0);
-      existingItem.qty = existingItem.saleMode === "pack" ? existingItem.packQty : existingItem.quantityUnits;
-      
+      existingItem.qty =
+        existingItem.saleMode === "pack"
+          ? existingItem.packQty
+          : existingItem.quantityUnits;
     } else {
-      console.log('Adding unit sale to existing cart item');
+      console.log("Adding unit sale to existing cart item");
       existingItem.saleMode = existingItem.packQty > 0 ? "mixed" : "unit";
-      existingItem.unitQty = (Number(existingItem.unitQty) || 0) + requestedUnits;
-      existingItem.quantityUnits = (Number(existingItem.quantityUnits) || 0) + requestedUnits;
+      existingItem.unitQty =
+        (Number(existingItem.unitQty) || 0) + requestedUnits;
+      existingItem.quantityUnits =
+        (Number(existingItem.quantityUnits) || 0) + requestedUnits;
       // existingItem.qty = existingItem.saleMode !== "mixed" ? existingItem.packQty : existingItem.quantityUnits;
-      existingItem.qty = existingItem.quantityUnits
+      existingItem.qty = existingItem.quantityUnits;
     }
     updateCartItemTotal(existingItem);
   } else {
@@ -359,13 +362,13 @@ const calculateCartItemTotal = (cartItem) => {
   if (packSize > 0 && packPrice && cartItem.saleMode === "mixed") {
     const packCount = Number(cartItem.packQty || 0);
     const unitQty = Number(cartItem.unitQty || 0);
-    return (packCount * packPrice) + (unitQty * unitPrice);
+    return packCount * packPrice + unitQty * unitPrice;
   }
 
   if (packSize > 0 && packPrice && qty > 0) {
     const packCount = Math.floor(qty / packSize);
     const remainingUnits = qty % packSize;
-    return (packCount * packPrice) + (remainingUnits * unitPrice);
+    return packCount * packPrice + remainingUnits * unitPrice;
   }
 
   return qty * unitPrice;
@@ -379,36 +382,33 @@ const updateCartItemTotal = (cartItem) => {
 // STOCK SAFETY: Increase quantity with validation
 export const increaseQty = function (id) {
   try {
-  const item = state.cart.find((p) => p.id == id);
-  if (!item) return;
-  const product = state.products.find((p) => p.id == id);
-  
-  if (!product) return;
-console.log(product);
-  // STOCK SAFETY: Prevent quantity increase if out of stock
-  if (product.stock <= 0) throw new Error("Item is out of stock");
+    const item = state.cart.find((p) => p.id == id);
+    if (!item) return;
+    const product = state.products.find((p) => p.id == id);
 
-  
-  if( item.saleMode === "pack"){
-    item.saleMode = 'mixed'
-    item.qty = item.quantityUnits
-    
-    
-  }else{
-    item.qty++;
+    if (!product) return;
+    console.log(product);
+    // STOCK SAFETY: Prevent quantity increase if out of stock
+    if (product.stock <= 0) throw new Error("Item is out of stock");
+
+    if (item.saleMode === "pack") {
+      item.saleMode = "mixed";
+      item.qty = item.quantityUnits;
+    } else {
+      item.qty++;
+    }
+
+    item.unitQty++;
+    item.quantityUnits++;
+    product.stock--;
+
+    updateCartItemTotal(item);
+    calcCartTotal();
+  } catch (err) {
+    console.error("Increase quantity error:", err.message);
+    throw err;
   }
-  
-  item.unitQty++;
-  item.quantityUnits++
-  product.stock--;
-    
-  updateCartItemTotal(item);
-  calcCartTotal();
-}  catch (err) {
-  console.error("Increase quantity error:", err.message);
-  throw err;
 };
-}
 // STOCK SAFETY: Decrease quantity with safe restoration
 export const decreaseQty = function (id) {
   const item = state.cart.find((p) => p.id == id);
@@ -472,7 +472,7 @@ export const cancelTransaction = function () {
  */
 export const prepareTransaction = function () {
   if (state.cart.length === 0) throw new Error("Cart is empty");
-  
+
   const receiptDate = new Intl.DateTimeFormat("en-GB", {
     weekday: "short",
     day: "2-digit",
@@ -504,7 +504,9 @@ export const checkServer = async function () {
 };
 
 const getOfflineAttributionTicket = function () {
-  const ticket = document.querySelector('meta[name="offline-attribution-ticket"]')?.content;
+  const ticket = document.querySelector(
+    'meta[name="offline-attribution-ticket"]',
+  )?.content;
   if (ticket) localStorage.setItem("offline-attribution-ticket", ticket);
   return ticket || localStorage.getItem("offline-attribution-ticket");
 };
@@ -547,7 +549,9 @@ export const checkoutTransaction = async function (transaction) {
       let currOfflineSale = OfflineSale.getOfflineSales() || [];
       const attributionTicket = getOfflineAttributionTicket();
       if (!attributionTicket) {
-        throw new Error("Offline attribution ticket is unavailable. Reload the POS while online before taking offline sales.");
+        throw new Error(
+          "Offline attribution ticket is unavailable. Reload the POS while online before taking offline sales.",
+        );
       }
 
       // TRANSACTION ID GENERATION + OFFLINE QUEUE: Store transaction with ID metadata
