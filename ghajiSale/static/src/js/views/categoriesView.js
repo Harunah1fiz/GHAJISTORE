@@ -4,17 +4,40 @@ class categoriesView extends ModalView{
     _parentElement = document.querySelector('.modal-detail')
     _superParent = document.querySelector('.categoriesContainer');
     _quickViewmodel = document.querySelector("[data-model='category-quick-view']");
-    _cancelBtn = document.querySelector(".exit")
+    _cancelBtn = document.querySelectorAll(".exit");
 
-    addHandlerOpenAdd(){
+    addHandlerOpenAdd(handler){
         this._superParent.addEventListener("click", (e) => {
             const addBtn = e.target.closest(".addCategory");
+            console.log();
+            console.log(addBtn);
             if (!addBtn) return;
-            this.openAddDialog()
+            handler();
         });
     }
-    openAddDialog(){
+    addHandlerCloseAdd(){
+        this._cancelBtn.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                this.closeAddNewCategoryDialog();
+            });
+    })
+}
+    openAddNewCategoryDialog(){
         document.querySelector('[data-modal="add-category"]').classList.remove('hidden')
+    }
+    closeAddNewCategoryDialog(){
+        document.querySelector('[data-modal="add-category"]').classList.add('hidden')
+    }
+    addHandlerEditCategory(handler){
+        this._parentElement.addEventListener("click", (e) => {
+            const saveBtn = e.target.closest(".saveChanges");
+            if (!saveBtn) return;
+            const id = saveBtn.dataset.id;
+            const name = this._parentElement.querySelector(".categoryName").value;
+            const description = this._parentElement.querySelector(".categoryDescription").value;
+            console.log(name, description);
+            handler(id, { name, description });
+        });
     }
     _generateMarkup(){
     return ` 
@@ -31,7 +54,7 @@ class categoriesView extends ModalView{
                                     </figure>
                                     <ul class=" flex-2">
                                         <li>
-                                            <p>Category:</p><span> ${this._data.name}</span>
+                                            <p>Category:</p><input type="text" class="categoryName" value="${this._data.name}">
                                         </li>
                                         <li class="text-sm">
                                             <p>Total Product:</p><span>${this._data.productCount}</span>
@@ -40,7 +63,7 @@ class categoriesView extends ModalView{
                                             <p class="">Active Product:</p> <span class="">${this._data.activeProducts}</span>
                                         </li>
                                         <li>
-                                            <p>Description:</p><span class="text-sm"> ${this._data.description ? this._data.description : 'No description available.'} </span>
+                                            <p>Description:</p><textarea class="categoryDescription">${this._data.description || 'No description available.'}</textarea>
                                         </li>
                                     </ul>
                                     </div>
@@ -50,7 +73,8 @@ class categoriesView extends ModalView{
                                     </div>
                                     <div class="modalActions flex justify-end gap-3 mt-4">
                                         <button class=" cancelChanges neo-btn neutral neo-actions px-3 close-modal">cancel</button>
-                                        <button class="px-3 saveChanges neo-btn success neo-actions">Save Changes</button>
+                                        
+                                        <button class="px-3 saveChanges neo-btn success neo-actions" data-id="${this._data.id}">Save Changes</button>
                                     </div>
                                     </div>
                                     </section>
@@ -59,6 +83,5 @@ class categoriesView extends ModalView{
 }
 
 }
-
 
 export default new categoriesView()

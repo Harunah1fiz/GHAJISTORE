@@ -2,6 +2,7 @@ import View from "./View.js";
 
 export default class ModalView extends View {
     _overlay = document.querySelector(".modal-overlay");
+    
 
     open() {
         this._parentElement.classList.remove("hidden");
@@ -20,6 +21,7 @@ export default class ModalView extends View {
 
     addHandlerClose() {
         this._parentElement.addEventListener("click", (e) => {
+            console.log("jell");
             if (
                 e.target.closest(".close-modal") ||
                 e.target.classList.contains("modal-overlay") || e.target.classList.contains("cancelChanges")

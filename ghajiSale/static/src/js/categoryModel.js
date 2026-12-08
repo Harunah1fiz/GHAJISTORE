@@ -27,3 +27,32 @@ export async function getCategory(id) {
     console.error("Error fetching category:", err);
   }
 }
+
+
+export async function editCategory(id, data) {
+    try {
+        const res = await fetch(`categories/${id}/edit`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            throw new Error(
+                result.error || `Failed to edit category: ${res.status}`
+            );
+        }
+
+        console.log("Category updated:", result);
+
+        return result.category;
+
+    } catch (err) {
+        console.error("Error editing category:", err);
+        throw err;
+    }
+}

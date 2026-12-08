@@ -78,13 +78,13 @@
                                                 </div>
                                             </div>
                                         </button>
-                                        <button class="button add negative trash">
+                                        <!-- <button class="button add negative trash">
                                             <div class="button-outer">
                                                 <div class="button-inner">
                                                 <i data-lucide="trash" class="w-5 h-5"></i>
                                                 </div>
                                             </div>
-                                        </button>
+                                        </button> -->
                                         
                                     </td>
                                     <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">{{ category.product_count }}</td>
@@ -110,10 +110,10 @@
                 </section>
                 <!-- modaal -->
                 <div class="modal-overlay hidden"></div>
-                            <div class="modal rounded-lg shadow-lg p-6 hidden bg-white w-96 .animate-fadeInUp delay-200 modal-detail" data-modal="add-category">
+                            <div class="modal rounded-lg shadow-lg p-6 hidden bg-white w-96 .animate-fadeInUp delay-200" data-modal="add-category">
                                 <div class="model-header">
                                 <h2 class="text-xl font-semibold mb-4">Add New Category</h2>
-                                <button class="close close-modal"><i data-lucide="x"></i></button>
+                                <button class="close exit"><i data-lucide="x"></i></button>
                                 </div>
                                 <div class="model-body product-detail">
                                 <form method="POST" enctype="multipart/form-data">
@@ -125,13 +125,13 @@
                                         {{ category_form.description|add_class:"w-full border border-gray-300 rounded-md px-3 py-2"|attr:"id:description"|attr:"rows:4"|attr:"cols:50" }}
                                     </div>
                                     <div class="flex justify-end gap-3">
-                                        <button type="button" class="neo-btn neutral modal-close px-4 py-2 rounded-md bg-gray-300 hover:bg-gray-400 text-gray-800 close-modal">Cancel</button>
+                                        <button type="button" class="neo-btn neutral px-4 py-2 rounded-md bg-gray-300 hover:bg-gray-400 text-gray-800 exit">Cancel</button>
                                         <button type="submit" class="neo-btn success px-4 py-2 rounded-md bg-indigo-500 hover:bg-indigo-600 text-white">Add Category</button>
                                     </div>
                                 </form>
                                 </div>
                             </div>
-                            <div class="modal content .animate-fadeInUp delay-200 hidden" data-modal="category-quick-view">
+                            <div class="modal content .animate-fadeInUp delay-200 hidden modal-detail" data-modal="category-quick-view">
                                 <div class="model-header  ">
                                 <h2 class="text-xl font-semibold">Detail of Smart Phone</h2>
                                     <button class="close close-modal"><i data-lucide="x" class="w-5 h-5"></i></button>

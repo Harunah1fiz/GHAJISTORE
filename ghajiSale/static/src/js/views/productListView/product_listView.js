@@ -76,7 +76,7 @@ class ProductList extends ModalView {
                                     </div>
                                     <div class="totalEarning flex justify-between items-center mt-4 border-t pt-4">
                                             <p class="font-bold text-xl">Total Earning:</p>
-                                            <div class=" font-medium text-xl text-green-600">$${this._data.totalProfit}</div>
+                                            <div class=" font-medium text-xl text-green-600">${this._data.totalProfit}</div>
                                     </div>
                                     <!-- <ul>
                                         <li>

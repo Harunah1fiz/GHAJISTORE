@@ -1,4 +1,5 @@
 import json
+from django.views.decorators.http import require_POST
 from unicodedata import category
 from django.db import transaction
 from django.core.paginator import Paginator,EmptyPage,PageNotAnInteger
@@ -13,6 +14,7 @@ from sales_monitor.models import Sale, SaleItem
 from .services import get_product_profit_stats,calculate_opening_stock,calculate_turnover, generate_batch_number,movement_builder
 from django.db.models import Q
 from django.contrib import messages
+from django.views.decorators.csrf import csrf_exempt
 from .forms import(
     ProductForm,
     InventoryForm,
@@ -580,7 +582,48 @@ def categoryQuickView(request, pk):
 
     return JsonResponse(data)
 
-# active products
+
+@csrf_exempt
+def editCategory(request, pk):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Invalid request method'}, status=405)
+
+    try:
+        data = json.loads(request.body)
+
+        category = Category.objects.get(pk=pk)
+
+        new_name = data.get('name')
+        new_description = data.get('description')
+
+        if new_name is None and new_description is None:
+            return JsonResponse({
+                'error': 'No data provided for update'
+            }, status=400)
+
+        if new_name is not None:
+            category.name = new_name
+
+        if new_description is not None:
+            category.description = new_description
+
+        category.save()
+
+        return JsonResponse({
+            'message': 'Category updated successfully',
+            'category': {
+                'id': category.id,
+                'name': category.name,
+                'description': category.description
+            }
+        }, status=200)
+
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON data'}, status=400)
+
+    except Category.DoesNotExist:
+        return JsonResponse({'error': 'Category not found'}, status=404)
+ #active products
 def active_products(request):
     products = Product.objects.filter(is_active=True).select_related('inventory','pricing'
     ).values(
